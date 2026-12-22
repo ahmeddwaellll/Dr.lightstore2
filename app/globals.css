@@ -5,48 +5,68 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
-  
+
   body {
-    @apply bg-dark text-white overflow-x-hidden;
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+
+  input[type='range'] {
+    @apply w-full accent-accent;
   }
 }
 
 @layer components {
-  .glass-card {
-    @apply bg-card backdrop-blur-md border border-white/10 rounded-xl;
+  .wrap {
+    @apply mx-auto max-w-6xl px-4 md:px-8;
   }
-  
-  .glass-nav {
-    @apply bg-card/80 backdrop-blur-lg border-b border-white/10;
-  }
-  
-  .gradient-text {
-    @apply bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent;
-  }
-  
-  .glow-button {
-    @apply relative overflow-hidden transition-all duration-300 hover:shadow-glow;
-  }
-  
-  .section-padding {
-    @apply px-4 py-20 md:px-8 lg:px-16;
-  }
-}
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
+  .section {
+    @apply wrap scroll-mt-16 py-16 md:py-24;
+  }
 
-::-webkit-scrollbar-track {
-  @apply bg-dark;
-}
+  .title {
+    @apply text-3xl font-medium;
+  }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-primary/50 rounded-full;
-}
+  .lead {
+    @apply mt-3 max-w-xl text-soft;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary;
+  .card {
+    @apply rounded-2xl border border-line bg-card;
+  }
+
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-page hover:bg-[#ffc658];
+  }
+
+  .btn-secondary {
+    @apply btn border border-line bg-raised text-ink hover:bg-[#232836];
+  }
+
+  .field {
+    @apply h-10 w-full rounded-lg border border-line bg-raised px-3 text-sm text-ink;
+  }
+
+  .seg {
+    @apply h-9 rounded-lg px-4 text-sm text-soft transition-colors hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink;
+  }
+
+  .label {
+    @apply text-xs text-muted;
+  }
+
+  .overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4;
+  }
 }

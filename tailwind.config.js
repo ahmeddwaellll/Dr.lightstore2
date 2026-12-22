@@ -1,39 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    './pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './components/**/*.{js,ts,jsx,tsx,mdx}',
-    './app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        primary: '#7C3AED',
-        secondary: '#A78BFA',
-        dark: '#110C1B',
-        card: 'rgba(42,28,67,0.55)',
-        gold: '#FFC700'
+        page: '#0b0d14',
+        card: '#11141c',
+        raised: '#1a1e28',
+        line: 'rgba(238,240,245,0.08)',
+        ink: '#eef0f5',
+        soft: '#a3a9b8',
+        muted: '#7a8296',
+        accent: '#f2b53c',
+        positive: '#4cc38a',
+        negative: '#e5484d',
       },
-      boxShadow: {
-        glow: '0 0 20px rgba(124,58,237,0.35)'
+      fontFamily: {
+        sans: ['"Space Grotesk Variable"', 'system-ui', 'sans-serif'],
       },
-      backdropBlur: {
-        xs: '2px',
-      },
-      animation: {
-        'float': 'float 3s ease-in-out infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        glow: {
-          '0%': { boxShadow: '0 0 20px rgba(124,58,237,0.35)' },
-          '100%': { boxShadow: '0 0 30px rgba(124,58,237,0.6)' },
-        }
-      }
     },
   },
   plugins: [],

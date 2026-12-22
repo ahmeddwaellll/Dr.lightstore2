@@ -1,44 +1,23 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import '@fontsource-variable/space-grotesk'
 import './globals.css'
 import { Providers } from './providers'
 
-const inter = Inter({ subsets: ['latin'] })
+const title = 'Clash Royale Store: accounts and trophy boosting'
+const description = 'Buy Clash Royale accounts, price a trophy or league boost and build your deck.'
 
 export const metadata: Metadata = {
-  title: 'Clash Royale Store – Purple-Grade Accounts & Boosting',
-  description: 'Buy maxed CR accounts or push ladder with pro boosters. Evo-deck calculator, instant checkout, 24 h support.',
-  openGraph: {
-    title: 'Clash Royale Store – Purple-Grade Accounts & Boosting',
-    description: 'Buy maxed CR accounts or push ladder with pro boosters. Evo-deck calculator, instant checkout, 24 h support.',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Clash Royale Store',
-      }
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Clash Royale Store – Purple-Grade Accounts & Boosting',
-    description: 'Buy maxed CR accounts or push ladder with pro boosters. Evo-deck calculator, instant checkout, 24 h support.',
-    images: ['/og-image.png'],
-  },
+  title,
+  description,
+  openGraph: { title, description },
+  twitter: { card: 'summary', title, description },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
-        <Providers>
-          {children}
-        </Providers>
+      <body>
+        <Providers>{children}</Providers>
       </body>
     </html>
   )

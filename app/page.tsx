@@ -8,14 +8,16 @@ import { Footer } from '@/components/Footer'
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-dark">
+    <>
       <Navigation />
-      <Hero />
-      <Marketplace />
-      <BoostCalculator />
-      <DeckBuilder />
+      <main>
+        <Hero />
+        <Marketplace />
+        <BoostCalculator />
+        <DeckBuilder />
+      </main>
       <CheckoutDrawer />
       <Footer />
-    </main>
+    </>
   )
 }

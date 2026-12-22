@@ -1,9 +1,8 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
+import { Trash2, X } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { formatPrice } from '@/lib/utils'
-import { LEAGUES, getLeagueIndex } from '@/lib/constants'
 
 export function CheckoutDrawer() {
   const { isCheckoutOpen, toggleCheckout, cart, removeFromCart, clearCart } = useStore()
@@ -36,127 +35,45 @@ export function CheckoutDrawer() {
     }
   }
   
+  if (!isCheckoutOpen) return null
+
   return (
-    <AnimatePresence>
-      {isCheckoutOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50"
-            onClick={toggleCheckout}
-          />
-          
-          {/* Drawer */}
-          <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-dark border-l border-white/10 z-50 flex flex-col"
-          >
-            {/* Header */}
-            <div className="p-6 border-b border-white/10">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-white">Checkout</h2>
-                <button
-                  onClick={toggleCheckout}
-                  className="text-white/60 hover:text-white transition-colors"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/70" onClick={toggleCheckout}>
+      <aside className="flex h-full w-full max-w-md flex-col border-l border-line bg-card" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-line p-6">
+          <h2 className="text-lg font-medium">Cart</h2>
+          <button aria-label="Close" className="text-muted hover:text-ink" onClick={toggleCheckout}>
+            <X size={18} strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <ul className="flex-1 overflow-y-auto px-6">
+          {cart.length === 0 && <li className="py-16 text-center text-soft">Your cart is empty</li>}
+          {cart.map((item, index) => (
+            <li key={index} className="flex items-start gap-4 border-b border-line py-4">
+              <div className="flex-1">
+                <div className="text-sm font-medium">{getItemName(item)}</div>
+                <div className="label">{getItemDetails(item)}</div>
               </div>
+              <span className="text-sm tabular-nums">{formatPrice(item.price)}</span>
+              <button aria-label="Remove" className="text-muted hover:text-negative" onClick={() => removeFromCart(index)}>
+                <Trash2 size={16} strokeWidth={1.5} />
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {cart.length > 0 && (
+          <div className="border-t border-line p-6">
+            <div className="mb-4 flex justify-between text-lg">
+              <span>Total</span>
+              <span className="tabular-nums text-accent">{formatPrice(totalPrice)}</span>
             </div>
-            
-            {/* Cart Items */}
-            <div className="flex-1 overflow-y-auto p-6">
-              {cart.length === 0 ? (
-                <div className="text-center py-16">
-                  <div className="text-6xl mb-4">🛒</div>
-                  <h3 className="text-xl font-bold text-white mb-2">Your cart is empty</h3>
-                  <p className="text-white/60">Add some items to get started!</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {cart.map((item, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="glass-card p-4"
-                    >
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex-1">
-                          <h3 className="font-bold text-white">{getItemName(item)}</h3>
-                          <p className="text-sm text-white/60">{getItemDetails(item)}</p>
-                        </div>
-                        <button
-                          onClick={() => removeFromCart(index)}
-                          className="text-white/40 hover:text-red-400 transition-colors ml-4"
-                        >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                          </svg>
-                        </button>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-xl font-bold gradient-text">
-                          {formatPrice(item.price)}
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </div>
-            
-            {/* Footer */}
-            {cart.length > 0 && (
-              <div className="border-t border-white/10 p-6">
-                <div className="space-y-4 mb-6">
-                  <div className="flex justify-between text-white/60">
-                    <span>Subtotal</span>
-                    <span>{formatPrice(totalPrice)}</span>
-                  </div>
-                  <div className="flex justify-between text-white/60">
-                    <span>Processing Fee</span>
-                    <span>{formatPrice(0)}</span>
-                  </div>
-                  <div className="flex justify-between text-xl font-bold text-white border-t border-white/10 pt-4">
-                    <span>Total</span>
-                    <span className="gradient-text">{formatPrice(totalPrice)}</span>
-                  </div>
-                </div>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-full py-4 bg-gradient-to-r from-primary to-secondary rounded-xl font-bold text-lg glow-button mb-3"
-                >
-                  Proceed to Payment
-                </motion.button>
-                
-                <button
-                  onClick={clearCart}
-                  className="w-full py-2 text-white/60 hover:text-white transition-colors text-sm"
-                >
-                  Clear Cart
-                </button>
-                
-                <div className="mt-4 text-center">
-                  <div className="text-xs text-white/40">
-                    🔒 Secure payment with Stripe
-                  </div>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+            <button className="btn-primary w-full">Continue to payment</button>
+            <button className="mt-3 w-full text-sm text-muted hover:text-ink" onClick={clearCart}>Clear cart</button>
+          </div>
+        )}
+      </aside>
+    </div>
   )
 }

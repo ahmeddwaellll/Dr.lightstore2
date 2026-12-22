@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { motion } from 'framer-motion'
+import { X } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { mockAccounts } from '@/lib/mockData'
 import { formatPrice } from '@/lib/utils'
@@ -60,7 +60,7 @@ const mockOrders = [
 ]
 
 export default function AdminDashboard() {
-  const [orders, setOrders] = useState(mockOrders)
+  const [orders, setOrders] = useState<Array<Omit<(typeof mockOrders)[number], 'status'> & { status: string }>>(mockOrders)
   const [selectedOrder, setSelectedOrder] = useState<any>(null)
   const [filter, setFilter] = useState('all')
   
@@ -69,17 +69,19 @@ export default function AdminDashboard() {
     return orders.filter(order => order.status === filter)
   }, [orders, filter])
   
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'waiting_review': return 'text-yellow-400 bg-yellow-400/20'
-      case 'in_progress': return 'text-blue-400 bg-blue-400/20'
-      case 'completed': return 'text-green-400 bg-green-400/20'
-      case 'pending_payment': return 'text-orange-400 bg-orange-400/20'
-      case 'refunded': return 'text-red-400 bg-red-400/20'
-      default: return 'text-gray-400 bg-gray-400/20'
-    }
+  const statusColor: Record<string, string> = {
+    completed: 'text-positive',
+    refunded: 'text-negative',
+    waiting_review: 'text-accent',
   }
-  
+
+  const getStatusColor = (status: string) => statusColor[status] ?? 'text-soft'
+
+  const statusName = (status: string) => {
+    const name = status.replace('_', ' ')
+    return name.charAt(0).toUpperCase() + name.slice(1)
+  }
+
   const handleStatusChange = (orderId: string, newStatus: string) => {
     setOrders(orders.map(order => 
       order.id === orderId ? { ...order, status: newStatus } : order
@@ -103,270 +105,105 @@ export default function AdminDashboard() {
   const stats = getOrderStats()
   
   return (
-    <div className="min-h-screen bg-dark p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <h1 className="text-4xl font-bold text-white mb-2">Admin Dashboard</h1>
-          <p className="text-white/60">Manage orders and track performance</p>
-        </motion.div>
-        
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
-        >
-          <div className="glass-card p-6">
-            <div className="text-white/60 text-sm">Total Revenue</div>
-            <div className="text-3xl font-bold gradient-text">
-              {formatPrice(getTotalRevenue())}
-            </div>
+    <main className="wrap py-12">
+      <h1 className="title">Orders</h1>
+
+      <dl className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          ['Total revenue', formatPrice(getTotalRevenue())],
+          ['Orders', stats.total],
+          ['In progress', stats.inProgress],
+          ['Completed', stats.completed],
+        ].map(([label, value]) => (
+          <div key={label} className="card p-5">
+            <dt className="label">{label}</dt>
+            <dd className="mt-1 text-3xl font-medium tabular-nums">{value}</dd>
           </div>
-          
-          <div className="glass-card p-6">
-            <div className="text-white/60 text-sm">Total Orders</div>
-            <div className="text-3xl font-bold text-white">{stats.total}</div>
-          </div>
-          
-          <div className="glass-card p-6">
-            <div className="text-white/60 text-sm">In Progress</div>
-            <div className="text-3xl font-bold text-blue-400">{stats.inProgress}</div>
-          </div>
-          
-          <div className="glass-card p-6">
-            <div className="text-white/60 text-sm">Completed</div>
-            <div className="text-3xl font-bold text-green-400">{stats.completed}</div>
-          </div>
-        </motion.div>
-        
-        {/* Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex flex-wrap gap-2 mb-6"
-        >
-          <button
-            onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              filter === 'all'
-                ? 'bg-gradient-to-r from-primary to-secondary text-white'
-                : 'glass-card hover:bg-white/10 text-white/70'
-            }`}
-          >
-            All Orders
+        ))}
+      </dl>
+
+      <div className="mt-8 flex flex-wrap gap-1">
+        {[['all', 'All'], ['waiting_review', 'Waiting review'], ['in_progress', 'In progress'], ['completed', 'Completed']].map(([value, label]) => (
+          <button key={value} className="seg" aria-pressed={filter === value} onClick={() => setFilter(value)}>
+            {label}
           </button>
-          <button
-            onClick={() => setFilter('waiting_review')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              filter === 'waiting_review'
-                ? 'bg-gradient-to-r from-primary to-secondary text-white'
-                : 'glass-card hover:bg-white/10 text-white/70'
-            }`}
-          >
-            Pending Review
-          </button>
-          <button
-            onClick={() => setFilter('in_progress')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              filter === 'in_progress'
-                ? 'bg-gradient-to-r from-primary to-secondary text-white'
-                : 'glass-card hover:bg-white/10 text-white/70'
-            }`}
-          >
-            In Progress
-          </button>
-          <button
-            onClick={() => setFilter('completed')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              filter === 'completed'
-                ? 'bg-gradient-to-r from-primary to-secondary text-white'
-                : 'glass-card hover:bg-white/10 text-white/70'
-            }`}
-          >
-            Completed
-          </button>
-        </motion.div>
-        
-        {/* Orders Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="glass-card overflow-hidden"
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-white/5">
-                <tr>
-                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">Order ID</th>
-                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">Buyer</th>
-                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">Type</th>
-                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">Price</th>
-                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">Status</th>
-                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">Date</th>
-                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {filteredOrders.map((order, index) => (
-                  <motion.tr
-                    key={order.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    className="hover:bg-white/5 transition-colors"
-                  >
-                    <td className="px-6 py-4 text-white font-mono text-sm">{order.id}</td>
-                    <td className="px-6 py-4 text-white/80 text-sm">{order.buyer}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        order.type === 'account' ? 'bg-blue-400/20 text-blue-400' : 'bg-purple-400/20 text-purple-400'
-                      }`}>
-                        {order.type}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-white font-medium">
-                      {formatPrice(order.price)}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
-                        {order.status.replace('_', ' ')}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-white/60 text-sm">
-                      {order.createdAt.toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => setSelectedOrder(order)}
-                          className="px-3 py-1 glass-card hover:bg-white/10 text-white text-sm rounded transition-colors"
-                        >
-                          View
-                        </button>
-                        {order.status === 'waiting_review' && (
-                          <>
-                            <button
-                              onClick={() => handleStatusChange(order.id, 'in_progress')}
-                              className="px-3 py-1 bg-green-500/20 text-green-400 text-sm rounded hover:bg-green-500/30 transition-colors"
-                            >
-                              Accept
-                            </button>
-                            <button
-                              onClick={() => handleStatusChange(order.id, 'refunded')}
-                              className="px-3 py-1 bg-red-500/20 text-red-400 text-sm rounded hover:bg-red-500/30 transition-colors"
-                            >
-                              Reject
-                            </button>
-                          </>
-                        )}
-                        {order.status === 'in_progress' && (
-                          <button
-                            onClick={() => handleStatusChange(order.id, 'completed')}
-                            className="px-3 py-1 bg-blue-500/20 text-blue-400 text-sm rounded hover:bg-blue-500/30 transition-colors"
-                          >
-                            Complete
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </motion.div>
-        
-        {/* Order Detail Modal */}
-        {selectedOrder && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="glass-card max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-            >
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-6">
-                  <h2 className="text-2xl font-bold text-white">Order Details</h2>
-                  <button
-                    onClick={() => setSelectedOrder(null)}
-                    className="text-white/60 hover:text-white"
-                  >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="glass-card p-4">
-                      <div className="text-white/60 text-sm">Order ID</div>
-                      <div className="text-white font-bold">{selectedOrder.id}</div>
-                    </div>
-                    <div className="glass-card p-4">
-                      <div className="text-white/60 text-sm">Buyer</div>
-                      <div className="text-white font-bold">{selectedOrder.buyer}</div>
-                    </div>
-                    <div className="glass-card p-4">
-                      <div className="text-white/60 text-sm">Type</div>
-                      <div className="text-white font-bold capitalize">{selectedOrder.type}</div>
-                    </div>
-                    <div className="glass-card p-4">
-                      <div className="text-white/60 text-sm">Price</div>
-                      <div className="text-white font-bold">{formatPrice(selectedOrder.price)}</div>
-                    </div>
-                    <div className="glass-card p-4">
-                      <div className="text-white/60 text-sm">Status</div>
-                      <div className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(selectedOrder.status)}`}>
-                        {selectedOrder.status.replace('_', ' ')}
-                      </div>
-                    </div>
-                    <div className="glass-card p-4">
-                      <div className="text-white/60 text-sm">Date</div>
-                      <div className="text-white font-bold">{selectedOrder.createdAt.toLocaleDateString()}</div>
-                    </div>
-                  </div>
-                  
-                  {selectedOrder.type === 'boost' && selectedOrder.deckAvg && (
-                    <div className="glass-card p-4">
-                      <div className="text-white/60 text-sm mb-2">Deck Average Level</div>
-                      <div className="text-white font-bold">{selectedOrder.deckAvg}</div>
-                    </div>
-                  )}
-                </div>
-                
-                <div className="flex gap-3 mt-6">
-                  <button
-                    onClick={() => setSelectedOrder(null)}
-                    className="flex-1 py-3 glass-card hover:bg-white/10 font-medium transition-colors"
-                  >
-                    Close
-                  </button>
-                  {selectedOrder.status === 'waiting_review' && (
-                    <button
-                      onClick={() => {
-                        handleStatusChange(selectedOrder.id, 'in_progress')
-                        setSelectedOrder(null)
-                      }}
-                      className="flex-1 py-3 bg-gradient-to-r from-primary to-secondary rounded-lg font-bold"
-                    >
-                      Accept Order
-                    </button>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
+        ))}
       </div>
-    </div>
+
+      <div className="card mt-4 overflow-x-auto">
+        <table className="w-full whitespace-nowrap text-left text-sm">
+          <thead className="text-xs text-muted">
+            <tr>
+              {['Order', 'Buyer', 'Type', 'Price', 'Status', 'Date', 'Actions'].map((heading) => (
+                <th key={heading} className="px-4 py-3 font-normal">{heading}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filteredOrders.map((order) => (
+              <tr key={order.id} className="border-t border-line hover:bg-raised">
+                <td className="px-4 py-3 tabular-nums">{order.id}</td>
+                <td className="px-4 py-3 text-soft">{order.buyer}</td>
+                <td className="px-4 py-3 capitalize text-soft">{order.type}</td>
+                <td className="px-4 py-3 tabular-nums">{formatPrice(order.price)}</td>
+                <td className={`px-4 py-3 ${getStatusColor(order.status)}`}>{statusName(order.status)}</td>
+                <td className="px-4 py-3 tabular-nums text-muted">{order.createdAt.toLocaleDateString('en-GB')}</td>
+                <td className="flex gap-2 px-4 py-2">
+                  <button className="btn-secondary h-8 px-3" onClick={() => setSelectedOrder(order)}>View</button>
+                  {order.status === 'waiting_review' && (
+                    <>
+                      <button className="btn-primary h-8 px-3" onClick={() => handleStatusChange(order.id, 'in_progress')}>Accept</button>
+                      <button className="btn-secondary h-8 px-3 text-negative" onClick={() => handleStatusChange(order.id, 'refunded')}>Reject</button>
+                    </>
+                  )}
+                  {order.status === 'in_progress' && (
+                    <button className="btn-primary h-8 px-3" onClick={() => handleStatusChange(order.id, 'completed')}>Complete</button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {selectedOrder && (
+        <div className="overlay" onClick={() => setSelectedOrder(null)}>
+          <div className="card w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-lg font-medium">{selectedOrder.id}</h2>
+              <button aria-label="Close" className="text-muted hover:text-ink" onClick={() => setSelectedOrder(null)}>
+                <X size={18} strokeWidth={1.5} />
+              </button>
+            </div>
+            <dl className="space-y-2 text-sm">
+              {[
+                ['Buyer', selectedOrder.buyer],
+                ['Type', selectedOrder.type],
+                ['Price', formatPrice(selectedOrder.price)],
+                ['Status', statusName(selectedOrder.status)],
+                ['Date', selectedOrder.createdAt.toLocaleDateString('en-GB')],
+                ['Average deck level', selectedOrder.deckAvg],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {selectedOrder.status === 'waiting_review' && (
+              <button
+                className="btn-primary mt-6 w-full"
+                onClick={() => {
+                  handleStatusChange(selectedOrder.id, 'in_progress')
+                  setSelectedOrder(null)
+                }}
+              >
+                Accept order
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </main>
   )
 }

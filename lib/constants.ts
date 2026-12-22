@@ -1,12 +1,4 @@
 // Global Constants
-export const COLORS = {
-  primary: '#7C3AED',
-  secondary: '#A78BFA',
-  darkBg: '#110C1B',
-  cardBg: 'rgba(42,28,67,0.55)',
-  accentGold: '#FFC700'
-} as const;
-
 export const PRICING = {
   pricePer1kTrophies: 5,
   pricePerLeague: 5,
