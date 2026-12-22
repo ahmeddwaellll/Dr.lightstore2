@@ -1,6 +1,7 @@
 'use client'
 
-import { ShoppingCart } from 'lucide-react'
+import { useState } from 'react'
+import { Menu, ShoppingCart, X } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { Logo } from './Logo'
 
@@ -12,6 +13,7 @@ const links = [
 
 export function Navigation() {
   const { cart, toggleCheckout } = useStore()
+  const [open, setOpen] = useState(false)
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-page">
@@ -32,8 +34,25 @@ export function Navigation() {
             <ShoppingCart size={16} strokeWidth={1.5} />
             <span className="tabular-nums">{cart.length}</span>
           </button>
+          <button
+            onClick={() => setOpen(!open)}
+            className="btn-secondary h-9 px-3 md:hidden"
+            aria-label="Menu"
+            aria-expanded={open}
+          >
+            {open ? <X size={16} strokeWidth={1.5} /> : <Menu size={16} strokeWidth={1.5} />}
+          </button>
         </div>
       </nav>
+      {open && (
+        <div className="wrap border-t border-line py-2 md:hidden">
+          {links.map((link) => (
+            <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="block py-3 text-sm text-soft">
+              {link.name}
+            </a>
+          ))}
+        </div>
+      )}
     </header>
   )
 }

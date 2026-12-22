@@ -10,7 +10,9 @@ A storefront for Clash Royale accounts and trophy boosting, built with Next.js 1
 - Keep a cart between visits
 - Review orders on `/admin`
 
-Accounts and orders are sample data. Sign in, deck submission, payments and the database are not connected yet, and `/admin` has no login.
+Accounts and orders are sample data. Sign in, deck submission, payments and the database are not connected yet.
+
+To open `/admin`, set `ADMIN_PASSWORD` in `.env.local` or in your host. Any username works. Without it, the page stays locked.
 
 ## Run it
 
